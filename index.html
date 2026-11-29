@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Care Hospital - Book From Home</title>
+<style>
+body{margin:0;font-family:Arial;background:#EAF2F8;display:flex;justify-content:center}
+.phone{width:100%;max-width:430px;background:white;min-height:100vh;box-shadow:0 0 20px #aaa;padding-bottom:20px}
+.header{background:#0B5394;color:white;text-align:center;padding:20px 10px}
+.header h1{margin:0;font-size:24px}.header p{margin:5px 0 0;font-size:12px;color:#D6EAF8}
+.hero{width:100%;height:180px;object-fit:cover}
+.banner{background:#D6EAF8;padding:12px;text-align:center;font-weight:bold;color:#0B5394}
+.form{padding:18px}
+label{font-weight:bold;font-size:13px}
+input,select{width:100%;padding:12px;margin:6px 0 14px;border:1px solid #ccc;border-radius:10px;font-size:15px;box-sizing:border-box}
+.book{width:100%;background:#1E8449;color:white;border:none;padding:15px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer}
+.wa{width:100%;background:#25D366;color:white;border:none;padding:13px;border-radius:12px;font-size:15px;font-weight:bold;margin-top:10px;cursor:pointer;display:block;text-align:center;text-decoration:none}
+.card{background:#F8F9F9;border-radius:12px;padding:12px;margin:10px 0;border-left:5px solid #0B5394}
+.card b{color:#0B5394}
+.cancel{background:#C0392B;color:white;border:none;padding:7px 12px;border-radius:8px;float:right}
+.doctors{display:flex;gap:10px;overflow-x:auto;padding:10px 18px}
+.doc{min-width:110px;text-align:center;background:#F2F3F4;border-radius:12px;padding:10px;cursor:pointer;border:2px solid transparent}
+.doc.selected{border:2px solid #0B5394;background:#D6EAF8}
+.doc img{width:70px;height:70px;border-radius:50%;object-fit:cover}
+.doc p{margin:5px 0 0;font-size:12px;font-weight:bold}
+.doc span{font-size:11px;color:gray}
+.topbtns{display:flex;justify-content:space-between;padding:10px 18px 0}
+.topbtns button{background:#0B5394;color:white;border:none;padding:8px 12px;border-radius:8px}
+.footer{text-align:center;font-size:11px;color:gray;padding:15px}
+.adminbox{background:#FEF9E7;padding:15px;margin:10px 18px;border-radius:12px;display:none}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="header"><h1>🏥 CITY CARE HOSPITAL</h1><p>Chennai | 24x7 Emergency | 044-12345678</p></div>
+<img class="hero" src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&q=80">
+<div class="banner">📱 Book From Home - No Need To Visit Hospital</div>
+<div class="topbtns">
+<button onclick="showPage('book')">🏠 Book</button>
+<button onclick="showPage('admin')">👨‍⚕️ Admin - View All</button>
+</div>
+
+<div id="bookPage">
+<div class="form">
+<h3 style="text-align:center">Book Your Appointment</h3>
+<label>Patient Name</label><input id="name" placeholder="Enter your name">
+<label>Age</label><input id="age" type="number" placeholder="Age">
+<label>Phone Number</label><input id="phone" placeholder="9876543210">
+<label>Select Doctor - Tap Photo</label>
+</div>
+<div class="doctors" id="docList"></div>
+<div class="form">
+<label>Appointment Date</label><input id="date" type="date">
+<label>Time Slot</label>
+<select id="time"><option>09:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>04:00 PM</option><option>05:00 PM</option><option>06:00 PM</option></select>
+<button class="book" onclick="book()">✅ Book Appointment</button>
+<a class="wa" href="#" onclick="bookWhatsApp()">💬 Book on WhatsApp</a>
+<div id="list"></div>
+</div>
+</div>
+
+<div id="adminPage" style="display:none">
+<div class="adminbox" id="adminLogin">
+<h3>Hospital Staff Login</h3>
+<label>Password</label><input id="pass" type="password" placeholder="Enter 1234">
+<button class="book" onclick="login()">Login</button>
+<p style="font-size:12px;color:gray">Demo Password: 1234</p>
+</div>
+<div id="adminData" style="display:none;padding:0 18px">
+<h3>📋 All Appointments Today</h3>
+<p id="total"></p>
+<div id="adminList"></div>
+<button class="book" style="background:#C0392B" onclick="clearAll()">Clear All Bookings</button>
+</div>
+</div>
+
+<div class="footer">© City Care Hospital, Chennai<br>Book from home, Visit only for treatment</div>
+</div>
+<script>
+let doctors=[
+{name:"Dr. Kumar",spec:"General Physician",img:"https://randomuser.me/api/portraits/men/32.jpg"},
+{name:"Dr. Priya Sharma",spec:"Child Specialist",img:"https://randomuser.me/api/portraits/women/44.jpg"},
+{name:"Dr. Ahmed Khan",spec:"Heart Specialist",img:"https://randomuser.me/api/portraits/men/75.jpg"},
+{name:"Dr. Divya Nair",spec:"Skin Specialist",img:"https://randomuser.me/api/portraits/women/68.jpg"},
+{name:"Dr. Rajesh Menon",spec:"Bone Specialist",img:"https://randomuser.me/api/portraits/men/52.jpg"},
+{name:"Dr. Anitha Ravi",spec:"Eye Specialist",img:"https://randomuser.me/api/portraits/women/12.jpg"}];
+let selDoc=doctors[0].name+" - "+doctors[0].spec;
+let docHtml=""; doctors.forEach((d,i)=>{docHtml+=`<div class="doc ${i==0?'selected':''}" onclick="selectDoc(${i},this)"><img src="${d.img}"><p>${d.name}</p><span>${d.spec}</span></div>`});
+document.getElementById("docList").innerHTML=docHtml;
+function selectDoc(i,el){selDoc=doctors[i].name+" - "+doctors[i].spec; document.querySelectorAll(".doc").forEach(e=>e.classList.remove("selected")); el.classList.add("selected");}
+let data=JSON.parse(localStorage.getItem("apps")||"[]");
+function book(){let a={name:document.getElementById("name").value,age:document.getElementById("age").value,phone:document.getElementById("phone").value,doctor:selDoc,date:document.getElementById("date").value,time:document.getElementById("time").value}; if(!a.name||!a.date){alert("Please enter Name and Date");return;} data.push(a); localStorage.setItem("apps",JSON.stringify(data)); alert("Appointment Booked!\n"+a.name+" - "+a.doctor+"\n"+a.date+" at "+a.time); show();}
+function bookWhatsApp(){let n=document.getElementById("name").value||"Patient"; let d=document.getElementById("date").value; let t=document.getElementById("time").value; let msg="Hello City Care Hospital, I want to book appointment. Name: "+n+", Doctor: "+selDoc+", Date: "+d+", Time: "+t; window.open("https://wa.me/919876543210?text="+encodeURIComponent(msg));}
+function del(i){data.splice(i,1); localStorage.setItem("apps",JSON.stringify(data)); show();}
+function show(){let h="<h3>Your Appointments</h3>"; data.forEach((a,i)=>{h+=`<div class="card"><button class="cancel" onclick="del(${i})">Cancel</button><b>${a.name}</b> (${a.age} yrs)<br>📞 ${a.phone}<br>👨‍⚕️ ${a.doctor}<br>📅 ${a.date} ⏰ ${a.time}</div>`}); document.getElementById("list").innerHTML=h;}
+function showPage(p){document.getElementById("bookPage").style.display=p=="book"?"block":"none"; document.getElementById("adminPage").style.display=p=="admin"?"block":"none"; if(p=="admin") showAdmin();}
+function login(){if(document.getElementById("pass").value=="1234"){document.getElementById("adminLogin").style.display="none"; document.getElementById("adminData").style.display="block"; showAdmin();} else alert("Wrong Password! Try 1234");}
+function showAdmin(){document.getElementById("total").innerText="Total Bookings: "+data.length; let h=""; data.forEach((a,i)=>{h+=`<div class="card"><b>${a.name}</b> (${a.age}) - 📞 ${a.phone}<br>👨‍⚕️ ${a.doctor}<br>📅 ${a.date} ⏰ ${a.time}</div>`}); document.getElementById("adminList").innerHTML=h||"No bookings yet";}
+function clearAll(){if(confirm("Delete all?")){data=[]; localStorage.setItem("apps","[]"); show(); showAdmin();}}
+show();
+</script>
+</body>
+</html>
